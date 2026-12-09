@@ -15,6 +15,10 @@ export function getRazorpayKeySecret(): string {
 	return cleanEnv(process.env.RAZORPAY_KEY_SECRET);
 }
 
+export function getRazorpayWebhookSecret(): string {
+	return cleanEnv(process.env.RAZORPAY_WEBHOOK_SECRET);
+}
+
 export function assertRazorpayConfigured(): {
 	keyId: string;
 	keySecret: string;
@@ -90,6 +94,24 @@ export function verifyPaymentSignature(input: {
 
 	const a = Buffer.from(expected, "utf8");
 	const b = Buffer.from(input.razorpaySignature.trim(), "utf8");
+	if (a.length !== b.length) return false;
+	return crypto.timingSafeEqual(a, b);
+}
+
+/** HMAC-SHA256 of the raw webhook body with RAZORPAY_WEBHOOK_SECRET. */
+export function verifyWebhookSignature(
+	rawBody: string,
+	signature: string,
+): boolean {
+	const secret = getRazorpayWebhookSecret();
+	if (!secret || !signature.trim()) return false;
+	const expected = crypto
+		.createHmac("sha256", secret)
+		.update(rawBody)
+		.digest("hex");
+
+	const a = Buffer.from(expected, "utf8");
+	const b = Buffer.from(signature.trim(), "utf8");
 	if (a.length !== b.length) return false;
 	return crypto.timingSafeEqual(a, b);
 }
