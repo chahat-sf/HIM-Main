@@ -10,6 +10,7 @@ import {
 } from "@/lib/business";
 import {
 	formatInvoiceDate,
+	formatInvoiceNumber,
 	INVOICE_PAGE_CSS,
 	INVOICE_SHEET_CSS,
 } from "@/lib/invoice-document";
@@ -50,14 +51,21 @@ export default async function OrderInvoicePage({ params }: PageProps) {
 	const a = order.address;
 	const buyerState = a?.state || null;
 	const gst = splitGstForPlaceOfSupply(order.taxCents, buyerState, business);
-	const invoiceNumber = `INV-${order.orderNumber}`;
+	const invoiceNumber = formatInvoiceNumber(order.orderId, order.placedAt);
+
+	const addressLines = [
+		a?.line1,
+		a?.line2,
+		[a?.postalCode, a?.city, a?.state]
+			.filter(Boolean)
+			.join(" ")
+			.replace(/^(\d+)\s+([^,]+)\s+(.+)$/, "$1 $2, $3"),
+		a?.country || "India",
+	].filter((line): line is string => Boolean(line && String(line).trim()));
 
 	const billTo = [
 		order.customerName || a?.fullName,
-		a?.line1,
-		a?.line2,
-		[a?.city, a?.state].filter(Boolean).join(", "),
-		[a?.postalCode, a?.country].filter(Boolean).join(", "),
+		...addressLines,
 		order.customerEmail,
 		order.customerPhone,
 	].filter((line): line is string => Boolean(line && String(line).trim()));
@@ -91,11 +99,16 @@ export default async function OrderInvoicePage({ params }: PageProps) {
 					taxCents: order.taxCents,
 					totalCents: order.totalCents,
 					paymentId: order.paymentId,
+					customerName: order.customerName || a?.fullName || undefined,
+					customerEmail: order.customerEmail || undefined,
+					customerPhone: order.customerPhone || undefined,
+					addressLines,
 					business,
 					gst,
 					billTo,
 					items: order.items.map((item) => ({
 						name: item.name,
+						hsnCode: item.hsnCode,
 						size: item.size,
 						color: item.color,
 						qty: item.qty,

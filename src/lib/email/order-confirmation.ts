@@ -3,6 +3,7 @@ import { getSiteUrl } from "@/lib/site-url";
 
 export type OrderEmailItem = {
 	name: string;
+	hsnCode?: string | null;
 	color: string;
 	size: string;
 	qty: number;

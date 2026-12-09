@@ -5,6 +5,7 @@ import type { AddressSnapshot } from "@/lib/checkout";
 export type OrderConfirmationItem = {
 	name: string;
 	slug: string;
+	hsnCode: string | null;
 	color: string;
 	size: string;
 	qty: number;
@@ -84,7 +85,9 @@ export async function getOrderConfirmation(
 
 	const orderId = Number(order.id);
 	const [items] = await db.query<RowDataPacket[]>(
-		`SELECT i.product_name, i.product_slug, i.color, i.size, i.quantity,
+		`SELECT i.product_name, i.product_slug,
+            COALESCE(NULLIF(i.hsn_code, ''), p.hsn_code) AS hsn_code,
+            i.color, i.size, i.quantity,
             i.unit_price_cents, p.image_url
      FROM order_items i
      LEFT JOIN products p ON (
@@ -118,6 +121,7 @@ export async function getOrderConfirmation(
 		items: (items ?? []).map((row) => ({
 			name: String(row.product_name),
 			slug: String(row.product_slug || ""),
+			hsnCode: row.hsn_code ? String(row.hsn_code).trim() || null : null,
 			color: String(row.color ?? ""),
 			size: String(row.size ?? ""),
 			qty: Number(row.quantity) || 1,

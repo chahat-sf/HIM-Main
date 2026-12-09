@@ -76,7 +76,9 @@ async function loadOrderEmailData(
 	if (!order) return null;
 
 	const [items] = await db.query<RowDataPacket[]>(
-		`SELECT i.product_name, i.color, i.size, i.quantity, i.unit_price_cents,
+		`SELECT i.product_name,
+            COALESCE(NULLIF(i.hsn_code, ''), p.hsn_code) AS hsn_code,
+            i.color, i.size, i.quantity, i.unit_price_cents,
             p.image_url
      FROM order_items i
      LEFT JOIN products p ON (
@@ -121,6 +123,7 @@ async function loadOrderEmailData(
 		totalCents: Number(order.total_cents) || 0,
 		items: (items ?? []).map((row) => ({
 			name: String(row.product_name),
+			hsnCode: row.hsn_code ? String(row.hsn_code).trim() || null : null,
 			color: String(row.color ?? ""),
 			size: String(row.size ?? ""),
 			qty: Number(row.quantity) || 1,

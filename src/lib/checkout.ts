@@ -18,6 +18,7 @@ export type CheckoutLine = {
 	productId: number | null;
 	slug: string;
 	name: string;
+	hsnCode: string | null;
 	size: string;
 	color: string;
 	qty: number;
@@ -134,7 +135,8 @@ export async function loadCheckoutLines(
        COALESCE(p.price_cents, c.price_cents) AS price_cents,
        p.image_url AS product_image_url,
        p.name AS catalog_name,
-       p.slug AS catalog_slug
+       p.slug AS catalog_slug,
+       p.hsn_code AS hsn_code
      FROM cart_items c
      LEFT JOIN products p ON (
        (c.product_id IS NOT NULL AND p.id = c.product_id)
@@ -151,6 +153,7 @@ export async function loadCheckoutLines(
 			productId,
 			slug: String(row.catalog_slug || row.product_slug),
 			name: String(row.catalog_name || row.product_name),
+			hsnCode: row.hsn_code ? String(row.hsn_code).trim() || null : null,
 			size: String(row.size ?? ""),
 			color: String(row.color ?? ""),
 			qty: Math.max(1, Number(row.qty) || 1),
@@ -295,7 +298,7 @@ export async function resolveGuestCheckoutLines(
 		let rows: RowDataPacket[] = [];
 		if (productId != null && Number.isFinite(productId) && productId > 0) {
 			const [byId] = await db.query<RowDataPacket[]>(
-				`SELECT id, slug, name, image_url, price_cents
+				`SELECT id, slug, name, hsn_code, image_url, price_cents
          FROM products WHERE id = :id LIMIT 1`,
 				{ id: productId },
 			);
@@ -303,7 +306,7 @@ export async function resolveGuestCheckoutLines(
 		}
 		if (rows.length === 0 && slug) {
 			const [bySlug] = await db.query<RowDataPacket[]>(
-				`SELECT id, slug, name, image_url, price_cents
+				`SELECT id, slug, name, hsn_code, image_url, price_cents
          FROM products WHERE slug = :slug LIMIT 1`,
 				{ slug },
 			);
@@ -322,6 +325,9 @@ export async function resolveGuestCheckoutLines(
 			productId: Number(product.id),
 			slug: String(product.slug),
 			name: String(product.name),
+			hsnCode: product.hsn_code
+				? String(product.hsn_code).trim() || null
+				: null,
 			size,
 			color,
 			qty,
@@ -409,14 +415,15 @@ async function persistCheckoutOrder(params: {
 		for (const line of lines) {
 			await conn.execute(
 				`INSERT INTO order_items
-          (order_id, product_id, product_slug, product_name, size, color, quantity, unit_price_cents)
+          (order_id, product_id, product_slug, product_name, hsn_code, size, color, quantity, unit_price_cents)
          VALUES
-          (:orderId, :productId, :slug, :name, :size, :color, :qty, :unitPriceCents)`,
+          (:orderId, :productId, :slug, :name, :hsnCode, :size, :color, :qty, :unitPriceCents)`,
 				{
 					orderId: localOrderId,
 					productId: line.productId,
 					slug: line.slug,
 					name: line.name,
+					hsnCode: line.hsnCode ? line.hsnCode.slice(0, 32) : null,
 					size: line.size.slice(0, 40),
 					color: line.color.slice(0, 80),
 					qty: line.qty,
