@@ -23,7 +23,34 @@ type CreateBody = {
 	contact?: Partial<GuestContactInput>;
 	address?: Partial<GuestAddressInput>;
 	items?: GuestCartLineInput[];
+	buyerGstin?: string | null;
+	buyerCompanyName?: string | null;
 };
+
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+function parseBuyerGst(body: CreateBody):
+	| { ok: true; buyerGstin: string | null; buyerCompanyName: string | null }
+	| { ok: false; error: string } {
+	const rawGstin = String(body.buyerGstin ?? "")
+		.trim()
+		.toUpperCase()
+		.replace(/\s+/g, "");
+	const rawCompany = String(body.buyerCompanyName ?? "")
+		.trim()
+		.slice(0, 160);
+	if (rawGstin && !GSTIN_REGEX.test(rawGstin)) {
+		return {
+			ok: false,
+			error: "Invalid GSTIN format. Expected a 15-character Indian GSTIN.",
+		};
+	}
+	return {
+		ok: true,
+		buyerGstin: rawGstin || null,
+		buyerCompanyName: rawCompany || null,
+	};
+}
 
 function parseGuestContact(
 	raw: Partial<GuestContactInput> | undefined,
@@ -73,6 +100,11 @@ export async function POST(request: Request) {
 		if (!parsed.ok) return parsed.response;
 		const body = parsed.data;
 
+		const buyerGst = parseBuyerGst(body);
+		if (!buyerGst.ok) {
+			return NextResponse.json({ error: buyerGst.error }, { status: 400 });
+		}
+
 		const isGuest = Boolean(body.guest) || !user;
 
 		if (isGuest) {
@@ -107,6 +139,8 @@ export async function POST(request: Request) {
 				contact,
 				address,
 				items: body.items,
+				buyerGstin: buyerGst.buyerGstin,
+				buyerCompanyName: buyerGst.buyerCompanyName,
 			});
 			return NextResponse.json(result);
 		}
@@ -129,7 +163,10 @@ export async function POST(request: Request) {
 			);
 		}
 
-		const result = await createCheckoutOrder(user!, addressId);
+		const result = await createCheckoutOrder(user!, addressId, {
+			buyerGstin: buyerGst.buyerGstin,
+			buyerCompanyName: buyerGst.buyerCompanyName,
+		});
 		return NextResponse.json(result);
 	} catch (error) {
 		if (error instanceof CheckoutError) {

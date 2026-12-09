@@ -27,6 +27,8 @@ export type OrderConfirmation = {
 	customerName: string;
 	customerEmail: string;
 	customerPhone: string;
+	buyerGstin: string | null;
+	buyerCompanyName: string | null;
 	address: AddressSnapshot | null;
 	items: OrderConfirmationItem[];
 };
@@ -71,7 +73,7 @@ export async function getOrderConfirmation(
 	const [orders] = await db.query<RowDataPacket[]>(
 		`SELECT o.id, o.order_number, o.status, o.payment_status, o.currency,
             o.subtotal_cents, o.tax_cents, o.total_cents, o.placed_at,
-            o.address_snapshot, o.razorpay_payment_id,
+            o.address_snapshot, o.buyer_gstin, o.buyer_company_name, o.razorpay_payment_id,
             u.email, u.full_name, u.phone
      FROM orders o
      JOIN users u ON u.id = o.user_id
@@ -117,6 +119,10 @@ export async function getOrderConfirmation(
 		customerName: String(address?.fullName || order.full_name || ""),
 		customerEmail: String(address?.email || order.email || ""),
 		customerPhone: String(address?.phone || order.phone || ""),
+		buyerGstin: order.buyer_gstin ? String(order.buyer_gstin) : null,
+		buyerCompanyName: order.buyer_company_name
+			? String(order.buyer_company_name)
+			: null,
 		address,
 		items: (items ?? []).map((row) => ({
 			name: String(row.product_name),

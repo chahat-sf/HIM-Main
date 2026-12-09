@@ -371,8 +371,10 @@ async function persistCheckoutOrder(params: {
 	address: AddressSnapshot;
 	lines: CheckoutLine[];
 	customer: { name: string; email: string; contact: string | null };
+	buyerGstin?: string | null;
+	buyerCompanyName?: string | null;
 }): Promise<CreateCheckoutResult> {
-	const { user, address, lines, customer } = params;
+	const { user, address, lines, customer, buyerGstin = null, buyerCompanyName = null } = params;
 	assertRazorpayConfigured();
 
 	if (lines.length === 0) {
@@ -395,16 +397,20 @@ async function persistCheckoutOrder(params: {
 		const [orderResult] = await conn.execute<ResultSetHeader>(
 			`INSERT INTO orders
         (user_id, order_number, status, item_count, total_cents, currency,
-         payment_status, address_snapshot, subtotal_cents, tax_cents)
+         payment_status, address_snapshot, buyer_gstin, buyer_company_name,
+         subtotal_cents, tax_cents)
        VALUES
         (:userId, :orderNumber, 'pending', :itemCount, :totalCents, 'INR',
-         'created', CAST(:addressSnapshot AS JSON), :subtotalCents, :taxCents)`,
+         'created', CAST(:addressSnapshot AS JSON), :buyerGstin, :buyerCompanyName,
+         :subtotalCents, :taxCents)`,
 			{
 				userId: user.id,
 				orderNumber,
 				itemCount: totals.itemCount,
 				totalCents: totals.totalCents,
 				addressSnapshot: JSON.stringify(address),
+				buyerGstin: buyerGstin ? buyerGstin.slice(0, 15) : null,
+				buyerCompanyName: buyerCompanyName ? buyerCompanyName.slice(0, 160) : null,
 				subtotalCents: totals.subtotalCents,
 				taxCents: totals.taxCents,
 			},
@@ -486,6 +492,8 @@ export async function createGuestCheckoutOrder(input: {
 	contact: GuestContactInput;
 	address: GuestAddressInput;
 	items: GuestCartLineInput[];
+	buyerGstin?: string | null;
+	buyerCompanyName?: string | null;
 }): Promise<CreateCheckoutResult> {
 	const user = await resolveCheckoutUserByEmail(input.contact);
 	const address = snapshotFromGuestAddress(input.contact, input.address);
@@ -494,6 +502,8 @@ export async function createGuestCheckoutOrder(input: {
 		user,
 		address,
 		lines,
+		buyerGstin: input.buyerGstin ?? null,
+		buyerCompanyName: input.buyerCompanyName ?? null,
 		customer: {
 			name: input.contact.fullName.trim(),
 			email: normalizeEmail(input.contact.email),
@@ -505,6 +515,7 @@ export async function createGuestCheckoutOrder(input: {
 export async function createCheckoutOrder(
 	user: PublicUser,
 	addressId: number,
+	gst?: { buyerGstin?: string | null; buyerCompanyName?: string | null },
 ): Promise<CreateCheckoutResult> {
 	const address = await getAddressForUser(user.id, addressId, user.fullName);
 	if (!address) {
@@ -520,6 +531,8 @@ export async function createCheckoutOrder(
 			phone: user.phone ?? undefined,
 		},
 		lines,
+		buyerGstin: gst?.buyerGstin ?? null,
+		buyerCompanyName: gst?.buyerCompanyName ?? null,
 		customer: {
 			name: user.fullName,
 			email: user.email,

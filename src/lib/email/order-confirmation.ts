@@ -24,6 +24,8 @@ export type OrderEmailData = {
 	customerName: string;
 	customerEmail: string;
 	customerPhone: string;
+	buyerGstin?: string | null;
+	buyerCompanyName?: string | null;
 	/** Shipping address lines, already ordered top to bottom. */
 	addressLines: string[];
 	/** Razorpay payment id, when the order is paid. */

@@ -65,7 +65,7 @@ async function loadOrderEmailData(
 	const [orders] = await db.query<RowDataPacket[]>(
 		`SELECT o.order_number, o.currency, o.subtotal_cents, o.tax_cents,
             o.total_cents, o.placed_at, o.address_snapshot,
-            o.razorpay_payment_id, u.email, u.full_name, u.phone
+            o.razorpay_payment_id, o.buyer_gstin, o.buyer_company_name, u.email, u.full_name, u.phone
      FROM orders o
      JOIN users u ON u.id = o.user_id
      WHERE o.id = :orderId
@@ -112,6 +112,10 @@ async function loadOrderEmailData(
 		customerName: String(addr.fullName || order.full_name || ""),
 		customerEmail: String(order.email),
 		customerPhone: String(order.phone ?? ""),
+		buyerGstin: order.buyer_gstin ? String(order.buyer_gstin) : null,
+		buyerCompanyName: order.buyer_company_name
+			? String(order.buyer_company_name)
+			: null,
 		addressLines,
 		buyerState,
 		paymentId: String(order.razorpay_payment_id ?? ""),
@@ -241,7 +245,7 @@ export async function sendOrderConfirmationEmail(
 		try {
 			const pdf = await buildInvoicePdf(data);
 			attachments.push({
-				filename: `invoice-${data.orderNumber}.pdf`,
+				filename: `HIM Tax Invoice ${data.orderNumber}.pdf`,
 				content: pdf,
 				contentType: "application/pdf",
 				contentDisposition: "attachment",

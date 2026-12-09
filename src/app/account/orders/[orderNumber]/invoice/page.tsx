@@ -18,10 +18,16 @@ import TaxInvoiceDocument from "@/components/invoice/TaxInvoiceDocument";
 import SendInvoiceEmail from "@/components/checkout/SendInvoiceEmail";
 import InvoicePrintButton from "./InvoicePrintButton";
 
-export const metadata: Metadata = {
-	title: "Tax invoice",
-	robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+	params,
+}: PageProps): Promise<Metadata> {
+	const { orderNumber: raw } = await params;
+	const orderNumber = decodeURIComponent(raw || "").trim();
+	return {
+		title: orderNumber ? `HIM Tax Invoice ${orderNumber}` : "HIM Tax Invoice",
+		robots: { index: false, follow: false },
+	};
+}
 
 type PageProps = {
 	params: Promise<{ orderNumber: string }>;
@@ -102,6 +108,8 @@ export default async function OrderInvoicePage({ params }: PageProps) {
 					customerName: order.customerName || a?.fullName || undefined,
 					customerEmail: order.customerEmail || undefined,
 					customerPhone: order.customerPhone || undefined,
+					buyerGstin: order.buyerGstin,
+					buyerCompanyName: order.buyerCompanyName,
 					addressLines,
 					business,
 					gst,

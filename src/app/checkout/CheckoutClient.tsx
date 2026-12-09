@@ -278,6 +278,9 @@ export default function CheckoutClient() {
 	const [guestFullName, setGuestFullName] = useState("");
 	const [guestEmail, setGuestEmail] = useState("");
 	const [guestPhone, setGuestPhone] = useState("");
+	const [wantGstInvoice, setWantGstInvoice] = useState(false);
+	const [buyerGstin, setBuyerGstin] = useState("");
+	const [buyerCompanyName, setBuyerCompanyName] = useState("");
 
 	function clearAddressForm() {
 		setLine1("");
@@ -474,6 +477,18 @@ export default function CheckoutClient() {
 			return;
 		}
 
+		const cleanedGstin = wantGstInvoice
+			? buyerGstin.trim().toUpperCase().replace(/\s+/g, "")
+			: "";
+		const cleanedCompany = wantGstInvoice ? buyerCompanyName.trim() : "";
+		if (
+			cleanedGstin &&
+			!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(cleanedGstin)
+		) {
+			setError("Please enter a valid 15-character Indian GSTIN.");
+			return;
+		}
+
 		setPaying(true);
 		setError("");
 
@@ -506,8 +521,14 @@ export default function CheckoutClient() {
 								color: item.color,
 								qty: item.qty,
 							})),
+							buyerGstin: cleanedGstin || null,
+							buyerCompanyName: cleanedCompany || null,
 						}
-						: { addressId: selectedAddressId },
+						: {
+							addressId: selectedAddressId,
+							buyerGstin: cleanedGstin || null,
+							buyerCompanyName: cleanedCompany || null,
+						},
 				),
 			});
 			const created = (await createRes.json()) as CreateCheckoutResponse;
@@ -784,6 +805,39 @@ export default function CheckoutClient() {
 										)}
 									</>
 								)}
+
+								<div style={{ marginTop: "24px", paddingTop: "18px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+									<label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", fontSize: "12px", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+										<input
+											type="checkbox"
+											checked={wantGstInvoice}
+											onChange={(e) => setWantGstInvoice(e.target.checked)}
+										/>
+										<span>Need a GST invoice? (Optional)</span>
+									</label>
+									{wantGstInvoice && (
+										<div className="caf-row" style={{ marginTop: "14px" }}>
+											<label className="caf-field">
+												<span>Company / Legal Name</span>
+												<input
+													value={buyerCompanyName}
+													onChange={(e) => setBuyerCompanyName(e.target.value)}
+													placeholder="Optional company name"
+													maxLength={160}
+												/>
+											</label>
+											<label className="caf-field">
+												<span>GSTIN (15 characters)</span>
+												<input
+													value={buyerGstin}
+													onChange={(e) => setBuyerGstin(e.target.value.toUpperCase())}
+													placeholder="e.g. 06AATFH7402G1ZA"
+													maxLength={15}
+												/>
+											</label>
+										</div>
+									)}
+								</div>
 							</section>
 
 							<OrderSummaryPanel

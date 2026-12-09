@@ -25,6 +25,8 @@ export type InvoiceDocumentModel = {
 	customerName?: string;
 	customerEmail?: string;
 	customerPhone?: string;
+	buyerGstin?: string | null;
+	buyerCompanyName?: string | null;
 	addressLines?: string[];
 	business: BusinessProfile;
 	gst: GstBreakup;
@@ -202,6 +204,144 @@ export function amountInWordsInr(cents: number): string {
 		return `${integerToIndianWords(rupees)} RUPEES ONLY`;
 	}
 	return `${integerToIndianWords(rupees)} RUPEES AND ${twoDigitsToWords(paise)} PAISE ONLY`;
+}
+
+const CODE128_PATTERNS = [
+	"212222",
+	"222122",
+	"222221",
+	"121223",
+	"121322",
+	"131222",
+	"122213",
+	"122312",
+	"132212",
+	"221213",
+	"221312",
+	"231212",
+	"112232",
+	"122132",
+	"122231",
+	"113222",
+	"123122",
+	"123221",
+	"223211",
+	"221132",
+	"221231",
+	"213212",
+	"223112",
+	"312131",
+	"311222",
+	"321122",
+	"321221",
+	"312212",
+	"322112",
+	"322211",
+	"212123",
+	"212321",
+	"232121",
+	"111323",
+	"131123",
+	"131321",
+	"112313",
+	"132113",
+	"132311",
+	"211313",
+	"231113",
+	"231311",
+	"112133",
+	"112331",
+	"132131",
+	"113123",
+	"113321",
+	"133121",
+	"313121",
+	"211331",
+	"231131",
+	"213113",
+	"213311",
+	"213131",
+	"311123",
+	"311321",
+	"331121",
+	"312113",
+	"312311",
+	"332111",
+	"314111",
+	"221411",
+	"431111",
+	"111224",
+	"111422",
+	"121124",
+	"121421",
+	"141122",
+	"141221",
+	"112214",
+	"112412",
+	"122114",
+	"122411",
+	"142112",
+	"142211",
+	"241211",
+	"221114",
+	"413111",
+	"241112",
+	"134111",
+	"111242",
+	"121142",
+	"121241",
+	"114212",
+	"124112",
+	"124211",
+	"411212",
+	"421112",
+	"421211",
+	"212141",
+	"214121",
+	"412121",
+	"111143",
+	"111341",
+	"131141",
+	"114113",
+	"114311",
+	"411113",
+	"411311",
+	"113141",
+	"114131",
+	"311141",
+	"411131",
+	"211412",
+	"211214",
+	"211232",
+	"2331112",
+];
+
+export function encodeCode128Bars(value: string): {
+	bars: Array<{ x: number; w: number }>;
+	totalWidth: number;
+} {
+	const clean = value.replace(/[^\x20-\x7e]/g, "");
+	const codes: number[] = [104];
+	let checksum = 104;
+	for (let i = 0; i < clean.length; i++) {
+		const code = clean.charCodeAt(i) - 32;
+		codes.push(code);
+		checksum += code * (i + 1);
+	}
+	codes.push(checksum % 103);
+	codes.push(106);
+
+	const bars: Array<{ x: number; w: number }> = [];
+	let x = 0;
+	for (const code of codes) {
+		const pattern = CODE128_PATTERNS[code] || "";
+		for (let i = 0; i < pattern.length; i++) {
+			const w = Number(pattern[i]);
+			if (i % 2 === 0) bars.push({ x, w });
+			x += w;
+		}
+	}
+	return { bars, totalWidth: x };
 }
 
 export const INVOICE_SHEET_CSS = `
@@ -510,6 +650,8 @@ export function buildInvoicePdfHtmlDocument(
 		? `${paymentMethod} · ${formatInvoiceMoney(totalCents, currency)}`
 		: `Online · ${formatInvoiceMoney(totalCents, currency)}`;
 	const spacedOrderNumber = orderNumber.split("").join(" ");
+	const barcode = encodeCode128Bars(orderNumber);
+	const barcodeSvg = `<svg viewBox="0 0 ${barcode.totalWidth} 44" width="240" height="42" preserveAspectRatio="none" style="display:block;margin-bottom:6px">${barcode.bars.map((b) => `<rect x="${b.x}" y="0" width="${b.w}" height="44" fill="#111111"/>`).join("")}</svg>`;
 
 	const itemRowsHtml = items
 		.map((item) => {
@@ -547,7 +689,7 @@ export function buildInvoicePdfHtmlDocument(
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Tax Invoice ${escHtml(invoiceNumber)}</title>
+<title>HIM Tax Invoice ${escHtml(orderNumber)}</title>
 <style>
 @page { size: A4; margin: 12mm; }
 html, body { margin: 0; padding: 0; background: #ffffff; color: #111111; }
@@ -570,6 +712,8 @@ ${INVOICE_SHEET_CSS}
       <h2 class="inv-sec-label">YOUR DETAILS</h2>
       <dl class="inv-dl">
         <dt>NAME</dt><dd><strong>${escHtml(customerName)}</strong></dd>
+        ${model.buyerCompanyName ? `<dt>COMPANY</dt><dd>${escHtml(model.buyerCompanyName)}</dd>` : ""}
+        ${model.buyerGstin ? `<dt>GSTIN</dt><dd class="inv-mono">${escHtml(model.buyerGstin)}</dd>` : ""}
         <dt>EMAIL</dt><dd>${escHtml(customerEmail)}</dd>
         <dt>PHONE</dt><dd>${escHtml(customerPhone)}</dd>
         <dt>DELIVERY &amp; BILLING ADDRESS</dt><dd>${addressHtml || "—"}</dd>
@@ -622,6 +766,7 @@ ${INVOICE_SHEET_CSS}
 
   <section class="inv-bottom-grid">
     <div>
+      ${barcodeSvg}
       <p class="inv-spaced-order">${escHtml(spacedOrderNumber)}</p>
       <p class="inv-returns">Returns &amp; exchanges: ready-to-wear and made-to-measure pieces follow different terms. Full details on our policy page at thehim.in.</p>
     </div>

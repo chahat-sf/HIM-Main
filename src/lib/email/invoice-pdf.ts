@@ -54,6 +54,8 @@ async function toDocumentModel(
 		customerName: data.customerName,
 		customerEmail: data.customerEmail,
 		customerPhone: data.customerPhone,
+		buyerGstin: data.buyerGstin ?? null,
+		buyerCompanyName: data.buyerCompanyName ?? null,
 		addressLines: data.addressLines,
 		business,
 		gst,

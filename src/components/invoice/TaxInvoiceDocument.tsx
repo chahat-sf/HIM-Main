@@ -1,6 +1,7 @@
 import {
 	amountInWordsInr,
 	effectiveGstRatePercent,
+	encodeCode128Bars,
 	formatInvoiceMoney,
 	INVOICE_LOGO_PATH,
 	invoiceLineAmounts,
@@ -41,6 +42,7 @@ export default function TaxInvoiceDocument({
 		? `${paymentMethod} · ${formatInvoiceMoney(totalCents, currency)}`
 		: `Online · ${formatInvoiceMoney(totalCents, currency)}`;
 	const spacedOrderNumber = orderNumber.split("").join(" ");
+	const barcode = encodeCode128Bars(orderNumber);
 
 	return (
 		<article className="inv-sheet">
@@ -63,6 +65,18 @@ export default function TaxInvoiceDocument({
 						<dd>
 							<strong>{customerName}</strong>
 						</dd>
+						{model.buyerCompanyName && (
+							<>
+								<dt>COMPANY</dt>
+								<dd>{model.buyerCompanyName}</dd>
+							</>
+						)}
+						{model.buyerGstin && (
+							<>
+								<dt>GSTIN</dt>
+								<dd className="inv-mono">{model.buyerGstin}</dd>
+							</>
+						)}
 						<dt>EMAIL</dt>
 						<dd>{customerEmail}</dd>
 						<dt>PHONE</dt>
@@ -192,6 +206,26 @@ export default function TaxInvoiceDocument({
 
 			<section className="inv-bottom-grid">
 				<div>
+					<svg
+						viewBox={`0 0 ${barcode.totalWidth} 44`}
+						width={240}
+						height={42}
+						preserveAspectRatio="none"
+						role="img"
+						aria-label={`Barcode for order ${orderNumber}`}
+						style={{ display: "block", marginBottom: "6px" }}
+					>
+						{barcode.bars.map((bar, i) => (
+							<rect
+								key={i}
+								x={bar.x}
+								y={0}
+								width={bar.w}
+								height={44}
+								fill="#111111"
+							/>
+						))}
+					</svg>
 					<p className="inv-spaced-order">{spacedOrderNumber}</p>
 					<p className="inv-returns">
 						Returns &amp; exchanges: ready-to-wear and made-to-measure pieces
