@@ -98,20 +98,24 @@ async function loadOrderEmailData(
 		addr = {};
 	}
 	const text = (v: unknown) => (v ? String(v) : "");
+	const postalCode = text(addr.postalCode || addr.postal_code);
 	const addressLines = [
 		text(addr.line1),
 		text(addr.line2),
 		[text(addr.city), text(addr.state)].filter(Boolean).join(", "),
-		[text(addr.postalCode), text(addr.country)].filter(Boolean).join(", "),
+		[postalCode, text(addr.country)].filter(Boolean).join(", "),
 	].filter(Boolean);
 
 	const buyerState = text(addr.state) || null;
 
 	return {
-		to: String(order.email),
-		customerName: String(addr.fullName || order.full_name || ""),
-		customerEmail: String(order.email),
-		customerPhone: String(order.phone ?? ""),
+		orderId,
+		to: String(order.email || addr.email || ""),
+		customerName: String(
+			addr.fullName || addr.full_name || order.full_name || "",
+		),
+		customerEmail: String(addr.email || order.email || ""),
+		customerPhone: String(addr.phone || order.phone || ""),
 		buyerGstin: order.buyer_gstin ? String(order.buyer_gstin) : null,
 		buyerCompanyName: order.buyer_company_name
 			? String(order.buyer_company_name)

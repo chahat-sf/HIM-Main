@@ -30,7 +30,7 @@ export default function TaxInvoiceDocument({
 		logoSrc = INVOICE_LOGO_PATH,
 	} = model;
 
-	const gstRate = effectiveGstRatePercent(taxCents, subtotalCents);
+	const gstRate = effectiveGstRatePercent(taxCents, subtotalCents) || 18;
 	const halfRate = Math.round((gstRate / 2) * 10) / 10;
 	const customerName = model.customerName || billTo[0] || "—";
 	const customerEmail = model.customerEmail || "—";
@@ -41,273 +41,319 @@ export default function TaxInvoiceDocument({
 	const paymentMethodLabel = paymentMethod
 		? `${paymentMethod} · ${formatInvoiceMoney(totalCents, currency)}`
 		: `Online · ${formatInvoiceMoney(totalCents, currency)}`;
-	const spacedOrderNumber = orderNumber.split("").join(" ");
 	const barcode = encodeCode128Bars(orderNumber);
 
 	return (
-		<article className="inv-sheet">
-			<header className="inv-head">
-				<div>
+		<>
+			{/* eslint-disable-next-line @next/next/no-page-custom-font */}
+			<link
+				rel="stylesheet"
+				href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Fraunces:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap"
+			/>
+			<div className="him-inv-page">
+				<div className="him-inv-top">
 					{/* eslint-disable-next-line @next/next/no-img-element */}
-					<img src={logoSrc} alt="HIM" className="inv-logo" />
-				</div>
-				<div className="inv-head-right">
-					<h1 className="inv-title">TAX INVOICE</h1>
-					<p className="inv-subtitle">ORIGINAL FOR RECIPIENT</p>
-				</div>
-			</header>
-
-			<section className="inv-top-grid">
-				<div>
-					<h2 className="inv-sec-label">YOUR DETAILS</h2>
-					<dl className="inv-dl">
-						<dt>NAME</dt>
-						<dd>
-							<strong>{customerName}</strong>
-						</dd>
-						{model.buyerCompanyName && (
-							<>
-								<dt>COMPANY</dt>
-								<dd>{model.buyerCompanyName}</dd>
-							</>
-						)}
-						{model.buyerGstin && (
-							<>
-								<dt>GSTIN</dt>
-								<dd className="inv-mono">{model.buyerGstin}</dd>
-							</>
-						)}
-						<dt>EMAIL</dt>
-						<dd>{customerEmail}</dd>
-						<dt>PHONE</dt>
-						<dd>{customerPhone}</dd>
-						<dt>DELIVERY &amp; BILLING ADDRESS</dt>
-						<dd>
-							{addressLines.length > 0
-								? addressLines.map((line, i) => (
-									<div key={`${line}-${i}`}>{line}</div>
-								))
-								: "—"}
-						</dd>
-						<dt>PAYMENT METHOD</dt>
-						<dd>{paymentMethodLabel}</dd>
-						<dt>TRANSACTION ID</dt>
-						<dd className="inv-mono">{paymentId || "—"}</dd>
-						<dt>DELIVERY METHOD</dt>
-						<dd>Standard delivery</dd>
-					</dl>
-				</div>
-
-				<div>
-					<h2 className="inv-sec-label">ORDER DETAILS</h2>
-					<dl className="inv-dl">
-						<dt>INVOICE DATE</dt>
-						<dd>{placedAtLabel}</dd>
-						<dt>INVOICE NUMBER</dt>
-						<dd className="inv-mono">
-							<strong>{invoiceNumber}</strong>
-						</dd>
-						<dt>ORDER NUMBER</dt>
-						<dd className="inv-mono">{orderNumber}</dd>
-						<dt>ORDER DATE</dt>
-						<dd>{placedAtLabel}</dd>
-						<dt>PLACE OF SUPPLY</dt>
-						<dd>
-							{gst.placeOfSupply} ({gst.placeOfSupplyCode})
-						</dd>
-						<dt>REVERSE CHARGE</dt>
-						<dd>No</dd>
-					</dl>
-
-					<div className="inv-sold-by">
-						<h2 className="inv-sec-label">SOLD BY</h2>
-						<p>
-							<strong>{business.legalName}</strong>
-						</p>
-						<p>
-							First Floor, F-17, Royal Residency,
-							<br />
-							Sushant Lok Phase 2,
-							<br />
-							Gurugram, Haryana 122003, India
-						</p>
-						<p>
-							GSTIN : <span className="inv-mono">{business.gstin}</span>
-						</p>
+					<img src={logoSrc} alt="him" />
+					<div className="him-inv-title">
+						<h1>TAX INVOICE</h1>
+						<p>Original for recipient</p>
 					</div>
 				</div>
-			</section>
 
-			<section className="inv-summary">
-				<h2 className="inv-sec-label">ORDER SUMMARY</h2>
-				<table className="inv-table">
-					<thead>
-						<tr>
-							<th>DESC.</th>
-							<th>HSN CODE</th>
-							<th>SIZE</th>
-							<th className="num">QTY.</th>
-							<th className="num">UNIT PRICE</th>
-							<th className="num">DISCOUNT</th>
-							<th className="num">
-								{gst.mode === "intra" ? "CGST/SGST" : "IGST"}
-							</th>
-							<th className="num">
-								{gst.mode === "intra" ? "TAX AMOUNT" : "IGST AMOUNT"}
-							</th>
-							<th className="num">TOTAL PRICE</th>
-						</tr>
-					</thead>
-					<tbody>
-						{items.map((item, index) => {
-							const { lineIncl, lineTax, unitTaxable } = invoiceLineAmounts(
-								item,
-								taxCents,
-								totalCents,
-							);
-							return (
-								<tr key={`${item.name}-${index}`}>
-									<td>
-										<strong>{item.name}</strong>
-										<div className="inv-item-sub">Order #{orderNumber}</div>
-									</td>
-									<td className="inv-mono">{item.hsnCode || "—"}</td>
-									<td>{item.size || "—"}</td>
-									<td className="num">{item.qty}</td>
-									<td className="num">
-										{formatInvoiceMoney(unitTaxable, currency)}
-									</td>
-									<td className="num">{formatInvoiceMoney(0, currency)}</td>
-									<td className="num">
-										{gst.mode === "intra"
-											? `${halfRate}% + ${halfRate}%`
-											: `${gstRate}%`}
-									</td>
-									<td className="num">
-										{formatInvoiceMoney(lineTax, currency)}
-									</td>
-									<td className="num">
-										<strong>{formatInvoiceMoney(lineIncl, currency)}</strong>
-									</td>
-								</tr>
-							);
-						})}
-					</tbody>
-				</table>
-				<p className="inv-table-note">
-					Unit price is the taxable value, exclusive of GST. Total price is
-					inclusive of{" "}
-					{gst.mode === "intra"
-						? `${gstRate}% GST (${halfRate}% CGST + ${halfRate}% SGST)`
-						: `${gstRate}% IGST`}
-					.
-				</p>
-			</section>
+				<div className="him-inv-cols">
+					<div className="him-inv-col">
+						<div className="him-inv-bar">Your details</div>
+						<div className="him-inv-rows">
+							<div className="him-inv-r">
+								<b>Name</b>
+								<span>{customerName}</span>
+							</div>
+							{model.buyerCompanyName && (
+								<div className="him-inv-r">
+									<b>Company</b>
+									<span>{model.buyerCompanyName}</span>
+								</div>
+							)}
+							{model.buyerGstin && (
+								<div className="him-inv-r">
+									<b>GSTIN</b>
+									<span
+										style={{
+											fontFamily: "'Space Mono', monospace",
+											fontSize: "7.6pt",
+										}}
+									>
+										{model.buyerGstin}
+									</span>
+								</div>
+							)}
+							<div className="him-inv-r">
+								<b>Email</b>
+								<span>{customerEmail}</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Phone</b>
+								<span>{customerPhone}</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Delivery &amp; billing address</b>
+								<span>
+									{addressLines.length > 0
+										? addressLines.map((line, i) => (
+											<span key={`${line}-${i}`}>
+												{line}
+												{i < addressLines.length - 1 ? <br /> : null}
+											</span>
+										))
+										: "—"}
+								</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Payment method</b>
+								<span>{paymentMethodLabel}</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Transaction ID</b>
+								<span
+									style={{
+										fontFamily: "'Space Mono', monospace",
+										fontSize: "7.6pt",
+									}}
+								>
+									{paymentId || "—"}
+								</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Delivery method</b>
+								<span>Standard delivery</span>
+							</div>
+						</div>
+					</div>
 
-			<section className="inv-bottom-grid">
-				<div>
-					<svg
-						viewBox={`0 0 ${barcode.totalWidth} 44`}
-						width={240}
-						height={42}
-						preserveAspectRatio="none"
-						role="img"
-						aria-label={`Barcode for order ${orderNumber}`}
-						style={{ display: "block", marginBottom: "6px" }}
+					<div className="him-inv-col">
+						<div className="him-inv-bar">Order details</div>
+						<div className="him-inv-rows">
+							<div className="him-inv-r">
+								<b>Invoice date</b>
+								<span>{placedAtLabel}</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Invoice number</b>
+								<span
+									style={{
+										fontFamily: "'Space Mono', monospace",
+										fontSize: "7.8pt",
+									}}
+								>
+									{invoiceNumber}
+								</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Order number</b>
+								<span
+									style={{
+										fontFamily: "'Space Mono', monospace",
+										fontSize: "7.8pt",
+									}}
+								>
+									{orderNumber}
+								</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Order date</b>
+								<span>{placedAtLabel}</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Place of supply</b>
+								<span>
+									{gst.placeOfSupply} ({gst.placeOfSupplyCode})
+								</span>
+							</div>
+							<div className="him-inv-r">
+								<b>Reverse charge</b>
+								<span>No</span>
+							</div>
+						</div>
+
+						<div className="him-inv-sold">
+							<div className="him-inv-bar">Sold by</div>
+							<div className="him-inv-rows">
+								<div
+									className="him-inv-r"
+									style={{ display: "block", paddingTop: "2.4mm" }}
+								>
+									<span className="nm">{business.legalName}</span>
+									<br />
+									First Floor, F-17, Royal Residency,
+									<br />
+									Sushant Lok Phase 2,
+									<br />
+									Gurugram, Haryana 122003, India
+									<br />
+									GSTIN : {business.gstin}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div className="him-inv-sec">
+					<div className="him-inv-bar">Order summary</div>
+					<table className="him-inv-table">
+						<thead>
+							<tr>
+								<th className="l" style={{ width: "30%" }}>
+									Desc.
+								</th>
+								<th>HSN code</th>
+								<th>Size</th>
+								<th>Qty.</th>
+								<th>Unit price</th>
+								<th>Discount</th>
+								<th>{gst.mode === "intra" ? "CGST/SGST" : "IGST"}</th>
+								<th>{gst.mode === "intra" ? "Tax amount" : "IGST amount"}</th>
+								<th>Total price</th>
+							</tr>
+						</thead>
+						<tbody>
+							{items.map((item, idx) => {
+								const { lineIncl, lineTax, unitTaxable } = invoiceLineAmounts(
+									item,
+									taxCents,
+									totalCents,
+								);
+								return (
+									<tr key={`${item.name}-${idx}`}>
+										<td className="l desc">
+											<div className="p">{item.name}</div>
+											<div className="s">Order #{orderNumber}</div>
+										</td>
+										<td>{item.hsnCode || "—"}</td>
+										<td>{item.size || "—"}</td>
+										<td>{item.qty}</td>
+										<td>{formatInvoiceMoney(unitTaxable, currency)}</td>
+										<td>{formatInvoiceMoney(0, currency)}</td>
+										<td>
+											{gst.mode === "intra"
+												? `${halfRate}%+${halfRate}%`
+												: `${gstRate}%`}
+										</td>
+										<td>{formatInvoiceMoney(lineTax, currency)}</td>
+										<td>{formatInvoiceMoney(lineIncl, currency)}</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+					<p
+						style={{
+							fontSize: "6.6pt",
+							color: "var(--mute)",
+							marginTop: "2mm",
+						}}
 					>
-						{barcode.bars.map((bar, i) => (
-							<rect
-								key={i}
-								x={bar.x}
-								y={0}
-								width={bar.w}
-								height={44}
-								fill="#111111"
-							/>
-						))}
-					</svg>
-					<p className="inv-spaced-order">{spacedOrderNumber}</p>
-					<p className="inv-returns">
-						Returns &amp; exchanges: ready-to-wear and made-to-measure pieces
-						follow different terms. Full details on our policy page at
-						thehim.in.
+						Unit price is the taxable value, exclusive of GST. Total price is
+						inclusive of{" "}
+						{gst.mode === "intra"
+							? `${gstRate}% GST (${halfRate}% CGST + ${halfRate}% SGST)`
+							: `${gstRate}% IGST`}
+						.
 					</p>
 				</div>
 
-				<div className="inv-totals">
-					<div className="inv-totals-row">
-						<span>Products total (incl. GST)</span>
-						<span>{formatInvoiceMoney(totalCents, currency)}</span>
-					</div>
-					<div className="inv-totals-row">
-						<span>Discounts</span>
-						<span>–{formatInvoiceMoney(0, currency)}</span>
-					</div>
-					<div className="inv-totals-row">
-						<span>Delivery</span>
-						<span>
-							<strong>FREE</strong>
-						</span>
-					</div>
-					<div className="inv-grand-row">
-						<span>TOTAL</span>
-						<span style={{ fontSize: "15px" }}>
-							{formatInvoiceMoney(totalCents, currency)}
-						</span>
-					</div>
-					<p className="inv-words">{amountInWordsInr(totalCents)}</p>
-
-					<div className="inv-gst-sub">
-						<div className="inv-totals-row">
-							<span>Excluding GST</span>
-							<span>{formatInvoiceMoney(subtotalCents, currency)}</span>
+				<div className="him-inv-mid">
+					<div className="him-inv-codes">
+						<svg
+							viewBox={`0 0 ${barcode.totalWidth} 36`}
+							style={{ width: "49.84mm", height: "11mm" }}
+							preserveAspectRatio="none"
+							role="img"
+							aria-label={`Barcode for order ${orderNumber}`}
+						>
+							<rect width="100%" height="100%" fill="#ffffff" />
+							{barcode.bars.map((bar, i) => (
+								<rect
+									key={i}
+									x={bar.x}
+									y={3}
+									width={bar.w}
+									height={30}
+									fill="#1a1a1a"
+								/>
+							))}
+						</svg>
+						<div>{orderNumber}</div>
+						<div className="m">
+							Returns &amp; exchanges: ready-to-wear and made-to-measure pieces
+							follow different terms. Full details on our policy page at
+							thehim.in.
 						</div>
-						{gst.mode === "intra" ? (
-							<>
-								<div className="inv-totals-row">
-									<span>CGST rate: {halfRate}%</span>
-									<span>{formatInvoiceMoney(gst.cgstCents, currency)}</span>
-								</div>
-								<div className="inv-totals-row">
-									<span>SGST rate: {halfRate}%</span>
-									<span>{formatInvoiceMoney(gst.sgstCents, currency)}</span>
-								</div>
-							</>
-						) : (
-							<div className="inv-totals-row">
-								<span>IGST rate: {gstRate}%</span>
-								<span>{formatInvoiceMoney(gst.igstCents, currency)}</span>
-							</div>
-						)}
 					</div>
 
-					<div className="inv-sign">
-						<p>
-							<strong>For {business.legalName}</strong>
-						</p>
-						<p style={{ marginTop: "20px", color: "#666" }}>
-							Authorised signatory
-						</p>
+					<div className="him-inv-tot">
+						<div className="l k">
+							<span>Products total (incl. GST)</span>
+							<span>{formatInvoiceMoney(totalCents, currency)}</span>
+						</div>
+						<div className="l k">
+							<span>Discounts</span>
+							<span>–{formatInvoiceMoney(0, currency)}</span>
+						</div>
+						<div className="l k">
+							<span>Delivery</span>
+							<span>FREE</span>
+						</div>
+						<div className="grand">
+							<span>TOTAL</span>
+							<b>{formatInvoiceMoney(totalCents, currency)}</b>
+						</div>
+						<div className="him-inv-words">{amountInWordsInr(totalCents)}</div>
+						<div className="him-inv-tax">
+							<div className="l">
+								<b>Excluding GST</b>
+								<span>{formatInvoiceMoney(subtotalCents, currency)}</span>
+							</div>
+							{gst.mode === "intra" ? (
+								<>
+									<div className="l">
+										<b>CGST rate: {halfRate}%</b>
+										<span>{formatInvoiceMoney(gst.cgstCents, currency)}</span>
+									</div>
+									<div className="l">
+										<b>SGST rate: {halfRate}%</b>
+										<span>{formatInvoiceMoney(gst.sgstCents, currency)}</span>
+									</div>
+								</>
+							) : (
+								<div className="l">
+									<b>IGST rate: {gstRate}%</b>
+									<span>{formatInvoiceMoney(gst.igstCents, currency)}</span>
+								</div>
+							)}
+						</div>
 					</div>
 				</div>
-			</section>
 
-			<footer className="inv-foot">
-				<p>
+				<div className="him-inv-sign">
+					<div>
+						<b>For {business.legalName}</b>
+						Authorised signatory
+					</div>
+				</div>
+
+				<div className="him-inv-foot">
 					This is a computer-generated tax invoice. Questions? Reply to your
 					order email or write to wegotyou@thehim.in.
-				</p>
-				<p className="inv-foot-tagline">It’s just him.</p>
-				<p>
+					<div className="tag">It’s just him.</div>
 					HIM never asks for payment through links on WhatsApp, SMS or email.
-					Pay only on thehim.in, and disregard any unusual payment request.
-				</p>
-				<p className="inv-foot-bar">
-					{business.legalName} · First Floor, F-17, Royal Residency, Sushant Lok
-					Phase 2, Gurugram, Haryana 122003 · GSTIN: {business.gstin} ·
-					thehim.in
-				</p>
-			</footer>
-		</article>
+					Pay only on <b>thehim.in</b>, and disregard any unusual payment
+					request.
+					<br />
+					<b>{business.legalName}</b> · First Floor, F-17, Royal Residency,
+					Sushant Lok Phase 2, Gurugram, Haryana 122003 · GSTIN:{" "}
+					{business.gstin} · thehim.in
+				</div>
+			</div>
+		</>
 	);
 }

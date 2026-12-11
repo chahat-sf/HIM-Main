@@ -345,232 +345,82 @@ export function encodeCode128Bars(value: string): {
 }
 
 export const INVOICE_SHEET_CSS = `
-.inv-sheet {
-	max-width: 820px;
+@page { size: A4; margin: 0; }
+.him-inv-page {
+	--rust: #832A1F;
+	--cream: #F2E8D5;
+	--ink: #1a1a1a;
+	--mute: #6b6459;
+	--line: #d9cfba;
+	position: relative;
+	width: 210mm;
+	height: 297mm;
 	margin: 0 auto;
 	background: #ffffff;
-	color: #111111;
-	padding: 40px 44px;
-	border: 1px solid #e5e5e5;
+	box-shadow: 0 0 12px rgba(0, 0, 0, .15);
+	padding: 11mm 14mm 0 14mm;
 	box-sizing: border-box;
-	font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+	color: var(--ink);
+	font-family: 'Archivo', sans-serif;
+	font-size: 8.6pt;
+	line-height: 1.45;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
 }
-.inv-head {
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	gap: 24px;
-	padding-bottom: 24px;
-	border-bottom: 1px solid #e5e5e5;
-}
-.inv-logo {
-	height: 36px;
-	width: auto;
-	display: block;
-}
-.inv-head-right {
-	text-align: right;
-}
-.inv-title {
-	margin: 0;
-	font-size: 20px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	color: #111111;
-}
-.inv-subtitle {
-	margin: 4px 0 0;
-	font-size: 9px;
-	font-weight: 500;
-	letter-spacing: 0.28em;
-	text-transform: uppercase;
-	color: #666666;
-}
-.inv-top-grid {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 36px;
-	padding: 26px 0;
-	border-bottom: 1px solid #e5e5e5;
-	font-size: 11px;
-	line-height: 1.55;
-}
-.inv-sec-label {
-	margin: 0 0 12px;
-	font-size: 10px;
-	font-weight: 600;
-	letter-spacing: 0.25em;
-	text-transform: uppercase;
-	color: #666666;
-}
-.inv-dl {
-	display: grid;
-	grid-template-columns: 118px 1fr;
-	gap: 7px 12px;
-	margin: 0;
-}
-.inv-dl dt {
-	font-size: 9.5px;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: #666666;
-}
-.inv-dl dd {
-	margin: 0;
-	color: #222222;
-}
-.inv-mono {
-	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.inv-sold-by {
-	margin-top: 20px;
-	padding-top: 18px;
-	border-top: 1px solid #e5e5e5;
-}
-.inv-sold-by p {
-	margin: 0 0 4px;
-	color: #333333;
-}
-.inv-summary {
-	padding: 26px 0;
-	border-bottom: 1px solid #e5e5e5;
-}
-.inv-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: 10.5px;
-}
-.inv-table th {
-	padding: 9px 6px;
-	border-top: 1px solid #cccccc;
-	border-bottom: 1px solid #cccccc;
-	font-size: 9px;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: #666666;
-	text-align: left;
-}
-.inv-table td {
-	padding: 12px 6px;
-	border-bottom: 1px solid #eeeeee;
-	vertical-align: top;
-}
-.inv-table .num {
-	text-align: right;
-	white-space: nowrap;
-}
-.inv-item-sub {
-	margin: 2px 0 0;
-	font-size: 9.5px;
-	color: #666666;
-}
-.inv-table-note {
-	margin: 10px 0 0;
-	font-size: 9.5px;
-	color: #666666;
-}
-.inv-bottom-grid {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 36px;
-	padding: 26px 0;
-	border-bottom: 1px solid #e5e5e5;
-}
-.inv-spaced-order {
-	margin: 0;
-	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-	font-size: 11.5px;
-	letter-spacing: 0.22em;
-	font-weight: 500;
-	color: #222222;
-}
-.inv-returns {
-	margin: 12px 0 0;
-	font-size: 10px;
-	line-height: 1.55;
-	color: #666666;
-	max-width: 280px;
-}
-.inv-totals {
-	font-size: 11px;
-}
-.inv-totals-row {
-	display: flex;
-	justify-content: space-between;
-	gap: 12px;
-	margin-bottom: 6px;
-	color: #333333;
-}
-.inv-grand-row {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	margin-top: 10px;
-	padding-top: 10px;
-	border-top: 1.5px solid #111111;
-	font-weight: 700;
-	color: #111111;
-}
-.inv-words {
-	margin: 8px 0 0;
-	font-size: 9px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: #555555;
-	text-align: right;
-}
-.inv-gst-sub {
-	margin-top: 14px;
-	padding-top: 10px;
-	border-top: 1px solid #e5e5e5;
-	font-size: 10.5px;
-	color: #555555;
-}
-.inv-sign {
-	margin-top: 28px;
-	text-align: right;
-}
-.inv-sign p {
-	margin: 0;
-}
-.inv-foot {
-	padding-top: 22px;
-	text-align: center;
-	font-size: 9.5px;
-	color: #666666;
-	line-height: 1.6;
-}
-.inv-foot p {
-	margin: 0 0 8px;
-}
-.inv-foot-tagline {
-	font-family: Georgia, serif;
-	font-style: italic;
-	font-size: 12px;
-	color: #333333;
-}
-.inv-foot-bar {
-	margin-top: 10px !important;
-	padding-top: 10px;
-	border-top: 1px solid #e5e5e5;
-	font-size: 9px;
-	color: #888888;
-}
+.him-inv-page * { box-sizing: border-box; }
+.him-inv-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.him-inv-top img { height: 19mm; width: auto; display: block; margin-top: -1mm; }
+.him-inv-title { text-align: right; }
+.him-inv-title h1 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 27pt; letter-spacing: .06em; line-height: 1; margin: 0; color: var(--ink); }
+.him-inv-title p { font-family: 'Space Mono', monospace; font-size: 6.6pt; letter-spacing: .16em; color: var(--rust); margin: 2.2mm 0 0; text-transform: uppercase; }
+.him-inv-cols { display: flex; gap: 9mm; margin-top: 5mm; }
+.him-inv-col { flex: 1; }
+.him-inv-bar { background: var(--cream); border-top: .35mm solid var(--rust); padding: 2.1mm 3mm; font-family: 'Space Mono', monospace; font-size: 7pt; letter-spacing: .18em; font-weight: 700; color: var(--rust); text-transform: uppercase; }
+.him-inv-rows { padding: 1mm 3mm 0; }
+.him-inv-r { display: flex; padding: 1.3mm 0; border-bottom: .2mm solid var(--line); }
+.him-inv-r:last-child { border-bottom: none; }
+.him-inv-r b { flex: 0 0 33mm; font-weight: 600; font-size: 7.4pt; letter-spacing: .06em; text-transform: uppercase; }
+.him-inv-r span { flex: 1; word-break: break-word; }
+.him-inv-sold { margin-top: 4mm; }
+.him-inv-sold .him-inv-rows { padding-top: 2.4mm; }
+.him-inv-sold .nm { font-weight: 600; }
+.him-inv-sec { margin-top: 5mm; }
+.him-inv-table { width: 100%; border-collapse: collapse; margin-top: 1mm; }
+.him-inv-table th { font-family: 'Space Mono', monospace; font-weight: 400; font-size: 6.2pt; letter-spacing: .1em; text-transform: uppercase; text-align: right; padding: 2.6mm 1.6mm; border-bottom: .3mm solid var(--ink); color: var(--mute); }
+.him-inv-table td { text-align: right; padding: 3mm 1.6mm; border-bottom: .2mm solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.him-inv-table th.l, .him-inv-table td.l { text-align: left; }
+.him-inv-table td.desc .p { font-family: 'Fraunces', serif; font-size: 11pt; line-height: 1.2; }
+.him-inv-table td.desc .s { font-size: 7pt; color: var(--mute); margin-top: .8mm; }
+.him-inv-mid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6mm; }
+.him-inv-codes { font-family: 'Space Mono', monospace; font-size: 7pt; letter-spacing: .14em; }
+.him-inv-codes svg { display: block; margin-bottom: 1.6mm; }
+.him-inv-codes .m { color: var(--mute); margin-top: 3mm; font-size: 6.4pt; line-height: 1.7; font-family: 'Archivo', sans-serif; letter-spacing: .02em; max-width: 78mm; }
+.him-inv-tot { width: 88mm; }
+.him-inv-tot .l { display: flex; justify-content: space-between; padding: 1.5mm 0; font-size: 8.2pt; }
+.him-inv-tot .l.k { color: var(--mute); }
+.him-inv-tot .grand { display: flex; justify-content: space-between; align-items: baseline; border-top: .4mm solid var(--ink); margin-top: 1.5mm; padding-top: 2.6mm; font-family: 'Fraunces', serif; font-size: 15pt; }
+.him-inv-tot .grand b { font-weight: 500; }
+.him-inv-words { font-family: 'Space Mono', monospace; font-size: 6.5pt; letter-spacing: .07em; text-transform: uppercase; text-align: right; margin: 1.4mm 0 4.5mm; color: var(--rust); }
+.him-inv-tax { border-top: .2mm solid var(--line); padding-top: 2.2mm; }
+.him-inv-tax .l b { font-weight: 600; }
+.him-inv-sign { margin-top: 9mm; display: flex; justify-content: flex-end; }
+.him-inv-sign div { width: 62mm; text-align: center; border-top: .2mm solid var(--ink); padding-top: 1.6mm; font-size: 7pt; color: var(--mute); }
+.him-inv-sign div b { display: block; color: var(--ink); font-weight: 600; font-size: 7.4pt; letter-spacing: .03em; }
+.him-inv-foot { position: absolute; left: 14mm; right: 14mm; bottom: 10mm; text-align: center; font-size: 6.6pt; line-height: 1.6; color: var(--mute); border-top: .2mm solid var(--line); padding-top: 2.4mm; }
+.him-inv-foot .tag { font-family: 'Fraunces', serif; font-style: italic; font-size: 9pt; color: var(--rust); margin: .8mm 0; }
+.him-inv-foot b { color: var(--ink); font-weight: 600; }
 `;
 
 export const INVOICE_PAGE_CSS = `
 .inv-page {
 	min-height: 100vh;
-	background: #f3f1ee;
-	color: #111111;
-	font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+	background: #e9e4da;
+	color: #1a1a1a;
+	font-family: 'Archivo', sans-serif;
 	padding: 24px 16px 48px;
 }
 .inv-toolbar {
-	max-width: 820px;
+	max-width: 210mm;
 	margin: 0 auto 16px;
 	display: flex;
 	justify-content: space-between;
@@ -586,24 +436,31 @@ export const INVOICE_PAGE_CSS = `
 	text-decoration: underline;
 }
 .inv-email-bar {
-	max-width: 820px;
+	max-width: 210mm;
 	margin: 0 auto 18px;
 	background: #ffffff;
-	border: 1px solid #e5e5e5;
+	border: 1px solid #d9cfba;
 	padding: 14px 18px;
 }
 @media print {
+	html, body {
+		width: 210mm !important;
+		height: 297mm !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		background: #ffffff !important;
+	}
 	.inv-page {
+		min-height: 0;
 		background: #ffffff;
 		padding: 0;
 	}
 	.no-print {
 		display: none !important;
 	}
-	.inv-sheet {
-		border: none;
-		padding: 20px;
-		max-width: 100%;
+	.him-inv-page {
+		box-shadow: none;
+		margin: 0;
 	}
 }
 `;
@@ -636,22 +493,23 @@ export function buildInvoicePdfHtmlDocument(
 		logoSrc = INVOICE_LOGO_PATH,
 	} = model;
 
-	const gstRate = effectiveGstRatePercent(taxCents, subtotalCents);
+	const gstRate = effectiveGstRatePercent(taxCents, subtotalCents) || 18;
 	const halfRate = Math.round((gstRate / 2) * 10) / 10;
 	const customerName = model.customerName || billTo[0] || "—";
 	const customerEmail = model.customerEmail || "—";
 	const customerPhone = model.customerPhone || "—";
-	const addressHtml = (
-		model.addressLines?.length ? model.addressLines : billTo.slice(1)
-	)
-		.map((l) => `<div>${escHtml(l)}</div>`)
-		.join("");
+	const addressLines = model.addressLines?.length
+		? model.addressLines
+		: billTo.slice(1);
+	const addressHtml =
+		addressLines.length > 0
+			? addressLines.map((l) => escHtml(l)).join("<br />")
+			: "—";
 	const paymentMethodLabel = paymentMethod
 		? `${paymentMethod} · ${formatInvoiceMoney(totalCents, currency)}`
 		: `Online · ${formatInvoiceMoney(totalCents, currency)}`;
-	const spacedOrderNumber = orderNumber.split("").join(" ");
 	const barcode = encodeCode128Bars(orderNumber);
-	const barcodeSvg = `<svg viewBox="0 0 ${barcode.totalWidth} 44" width="240" height="42" preserveAspectRatio="none" style="display:block;margin-bottom:6px">${barcode.bars.map((b) => `<rect x="${b.x}" y="0" width="${b.w}" height="44" fill="#111111"/>`).join("")}</svg>`;
+	const barcodeSvg = `<svg viewBox="0 0 ${barcode.totalWidth} 36" style="width:49.84mm;height:11mm" preserveAspectRatio="none" role="img" aria-label="Barcode for order ${escHtml(orderNumber)}"><rect width="100%" height="100%" fill="#ffffff" />${barcode.bars.map((b) => `<rect x="${b.x}" y="3" width="${b.w}" height="30" fill="#1a1a1a" />`).join("")}</svg>`;
 
 	const itemRowsHtml = items
 		.map((item) => {
@@ -661,139 +519,155 @@ export function buildInvoicePdfHtmlDocument(
 				totalCents,
 			);
 			const rateLabel =
-				gst.mode === "intra" ? `${halfRate}% + ${halfRate}%` : `${gstRate}%`;
+				gst.mode === "intra" ? `${halfRate}%+${halfRate}%` : `${gstRate}%`;
 			return `<tr>
-  <td>
-    <strong>${escHtml(item.name)}</strong>
-    <div class="inv-item-sub">Order #${escHtml(orderNumber)}</div>
+  <td class="l desc">
+    <div class="p">${escHtml(item.name)}</div>
+    <div class="s">Order #${escHtml(orderNumber)}</div>
   </td>
-  <td class="inv-mono">${escHtml(item.hsnCode || "—")}</td>
+  <td>${escHtml(item.hsnCode || "—")}</td>
   <td>${escHtml(item.size || "—")}</td>
-  <td class="num">${item.qty}</td>
-  <td class="num">${escHtml(formatInvoiceMoney(unitTaxable, currency))}</td>
-  <td class="num">${escHtml(formatInvoiceMoney(0, currency))}</td>
-  <td class="num">${escHtml(rateLabel)}</td>
-  <td class="num">${escHtml(formatInvoiceMoney(lineTax, currency))}</td>
-  <td class="num"><strong>${escHtml(formatInvoiceMoney(lineIncl, currency))}</strong></td>
+  <td>${item.qty}</td>
+  <td>${escHtml(formatInvoiceMoney(unitTaxable, currency))}</td>
+  <td>${escHtml(formatInvoiceMoney(0, currency))}</td>
+  <td>${escHtml(rateLabel)}</td>
+  <td>${escHtml(formatInvoiceMoney(lineTax, currency))}</td>
+  <td>${escHtml(formatInvoiceMoney(lineIncl, currency))}</td>
 </tr>`;
 		})
 		.join("\n");
 
 	const taxRowsHtml =
 		gst.mode === "intra"
-			? `<div class="inv-totals-row"><span>CGST rate: ${halfRate}%</span><span>${escHtml(formatInvoiceMoney(gst.cgstCents, currency))}</span></div>
-<div class="inv-totals-row"><span>SGST rate: ${halfRate}%</span><span>${escHtml(formatInvoiceMoney(gst.sgstCents, currency))}</span></div>`
-			: `<div class="inv-totals-row"><span>IGST rate: ${gstRate}%</span><span>${escHtml(formatInvoiceMoney(gst.igstCents, currency))}</span></div>`;
+			? `<div class="l"><b>CGST rate: ${halfRate}%</b><span>${escHtml(formatInvoiceMoney(gst.cgstCents, currency))}</span></div>
+<div class="l"><b>SGST rate: ${halfRate}%</b><span>${escHtml(formatInvoiceMoney(gst.sgstCents, currency))}</span></div>`
+			: `<div class="l"><b>IGST rate: ${gstRate}%</b><span>${escHtml(formatInvoiceMoney(gst.igstCents, currency))}</span></div>`;
 
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <title>HIM Tax Invoice ${escHtml(orderNumber)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Fraunces:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" />
 <style>
-@page { size: A4; margin: 12mm; }
-html, body { margin: 0; padding: 0; background: #ffffff; color: #111111; }
+html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; background: #ffffff; }
 ${INVOICE_SHEET_CSS}
-.inv-sheet { border: none; padding: 0; max-width: 100%; }
+.him-inv-page { box-shadow: none; margin: 0; }
 </style>
 </head>
 <body>
-<article class="inv-sheet">
-  <header class="inv-head">
-    <div><img src="${escHtml(logoSrc)}" alt="HIM" class="inv-logo" /></div>
-    <div class="inv-head-right">
-      <h1 class="inv-title">TAX INVOICE</h1>
-      <p class="inv-subtitle">ORIGINAL FOR RECIPIENT</p>
+<div class="him-inv-page">
+  <div class="him-inv-top">
+    <img src="${escHtml(logoSrc)}" alt="him" />
+    <div class="him-inv-title">
+      <h1>TAX INVOICE</h1>
+      <p>Original for recipient</p>
     </div>
-  </header>
+  </div>
 
-  <section class="inv-top-grid">
-    <div>
-      <h2 class="inv-sec-label">YOUR DETAILS</h2>
-      <dl class="inv-dl">
-        <dt>NAME</dt><dd><strong>${escHtml(customerName)}</strong></dd>
-        ${model.buyerCompanyName ? `<dt>COMPANY</dt><dd>${escHtml(model.buyerCompanyName)}</dd>` : ""}
-        ${model.buyerGstin ? `<dt>GSTIN</dt><dd class="inv-mono">${escHtml(model.buyerGstin)}</dd>` : ""}
-        <dt>EMAIL</dt><dd>${escHtml(customerEmail)}</dd>
-        <dt>PHONE</dt><dd>${escHtml(customerPhone)}</dd>
-        <dt>DELIVERY &amp; BILLING ADDRESS</dt><dd>${addressHtml || "—"}</dd>
-        <dt>PAYMENT METHOD</dt><dd>${escHtml(paymentMethodLabel)}</dd>
-        <dt>TRANSACTION ID</dt><dd class="inv-mono">${escHtml(paymentId || "—")}</dd>
-        <dt>DELIVERY METHOD</dt><dd>Standard delivery</dd>
-      </dl>
-    </div>
-    <div>
-      <h2 class="inv-sec-label">ORDER DETAILS</h2>
-      <dl class="inv-dl">
-        <dt>INVOICE DATE</dt><dd>${escHtml(placedAtLabel)}</dd>
-        <dt>INVOICE NUMBER</dt><dd class="inv-mono"><strong>${escHtml(invoiceNumber)}</strong></dd>
-        <dt>ORDER NUMBER</dt><dd class="inv-mono">${escHtml(orderNumber)}</dd>
-        <dt>ORDER DATE</dt><dd>${escHtml(placedAtLabel)}</dd>
-        <dt>PLACE OF SUPPLY</dt><dd>${escHtml(gst.placeOfSupply)} (${escHtml(gst.placeOfSupplyCode)})</dd>
-        <dt>REVERSE CHARGE</dt><dd>No</dd>
-      </dl>
-      <div class="inv-sold-by">
-        <h2 class="inv-sec-label">SOLD BY</h2>
-        <p><strong>${escHtml(business.legalName)}</strong></p>
-        <p>First Floor, F-17, Royal Residency,<br/>Sushant Lok Phase 2,<br/>Gurugram, Haryana 122003, India</p>
-        <p>GSTIN : <span class="inv-mono">${escHtml(business.gstin)}</span></p>
+  <div class="him-inv-cols">
+    <div class="him-inv-col">
+      <div class="him-inv-bar">Your details</div>
+      <div class="him-inv-rows">
+        <div class="him-inv-r"><b>Name</b><span>${escHtml(customerName)}</span></div>
+        ${model.buyerCompanyName ? `<div class="him-inv-r"><b>Company</b><span>${escHtml(model.buyerCompanyName)}</span></div>` : ""}
+        ${model.buyerGstin ? `<div class="him-inv-r"><b>GSTIN</b><span style="font-family:'Space Mono',monospace;font-size:7.6pt">${escHtml(model.buyerGstin)}</span></div>` : ""}
+        <div class="him-inv-r"><b>Email</b><span>${escHtml(customerEmail)}</span></div>
+        <div class="him-inv-r"><b>Phone</b><span>${escHtml(customerPhone)}</span></div>
+        <div class="him-inv-r"><b>Delivery &amp; billing address</b><span>${addressHtml}</span></div>
+        <div class="him-inv-r"><b>Payment method</b><span>${escHtml(paymentMethodLabel)}</span></div>
+        <div class="him-inv-r"><b>Transaction ID</b><span style="font-family:'Space Mono',monospace;font-size:7.6pt">${escHtml(paymentId || "—")}</span></div>
+        <div class="him-inv-r"><b>Delivery method</b><span>Standard delivery</span></div>
       </div>
     </div>
-  </section>
 
-  <section class="inv-summary">
-    <h2 class="inv-sec-label">ORDER SUMMARY</h2>
-    <table class="inv-table">
+    <div class="him-inv-col">
+      <div class="him-inv-bar">Order details</div>
+      <div class="him-inv-rows">
+        <div class="him-inv-r"><b>Invoice date</b><span>${escHtml(placedAtLabel)}</span></div>
+        <div class="him-inv-r"><b>Invoice number</b><span style="font-family:'Space Mono',monospace;font-size:7.8pt">${escHtml(invoiceNumber)}</span></div>
+        <div class="him-inv-r"><b>Order number</b><span style="font-family:'Space Mono',monospace;font-size:7.8pt">${escHtml(orderNumber)}</span></div>
+        <div class="him-inv-r"><b>Order date</b><span>${escHtml(placedAtLabel)}</span></div>
+        <div class="him-inv-r"><b>Place of supply</b><span>${escHtml(gst.placeOfSupply)} (${escHtml(gst.placeOfSupplyCode)})</span></div>
+        <div class="him-inv-r"><b>Reverse charge</b><span>No</span></div>
+      </div>
+
+      <div class="him-inv-sold">
+        <div class="him-inv-bar">Sold by</div>
+        <div class="him-inv-rows">
+          <div class="him-inv-r" style="display:block;padding-top:2.4mm">
+            <span class="nm">${escHtml(business.legalName)}</span><br />
+            First Floor, F-17, Royal Residency,<br />
+            Sushant Lok Phase 2,<br />
+            Gurugram, Haryana 122003, India<br />
+            GSTIN : ${escHtml(business.gstin)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="him-inv-sec">
+    <div class="him-inv-bar">Order summary</div>
+    <table class="him-inv-table">
       <thead>
         <tr>
-          <th>DESC.</th>
-          <th>HSN CODE</th>
-          <th>SIZE</th>
-          <th class="num">QTY.</th>
-          <th class="num">UNIT PRICE</th>
-          <th class="num">DISCOUNT</th>
-          <th class="num">${gst.mode === "intra" ? "CGST/SGST" : "IGST"}</th>
-          <th class="num">${gst.mode === "intra" ? "TAX AMOUNT" : "IGST AMOUNT"}</th>
-          <th class="num">TOTAL PRICE</th>
+          <th class="l" style="width:30%">Desc.</th>
+          <th>HSN code</th>
+          <th>Size</th>
+          <th>Qty.</th>
+          <th>Unit price</th>
+          <th>Discount</th>
+          <th>${gst.mode === "intra" ? "CGST/SGST" : "IGST"}</th>
+          <th>${gst.mode === "intra" ? "Tax amount" : "IGST amount"}</th>
+          <th>Total price</th>
         </tr>
       </thead>
       <tbody>
         ${itemRowsHtml}
       </tbody>
     </table>
-    <p class="inv-table-note">Unit price is the taxable value, exclusive of GST. Total price is inclusive of ${gst.mode === "intra" ? `${gstRate}% GST (${halfRate}% CGST + ${halfRate}% SGST)` : `${gstRate}% IGST`}.</p>
-  </section>
+    <p style="font-size:6.6pt;color:var(--mute);margin-top:2mm">
+      Unit price is the taxable value, exclusive of GST. Total price is inclusive of ${gst.mode === "intra" ? `${gstRate}% GST (${halfRate}% CGST + ${halfRate}% SGST)` : `${gstRate}% IGST`}.
+    </p>
+  </div>
 
-  <section class="inv-bottom-grid">
-    <div>
+  <div class="him-inv-mid">
+    <div class="him-inv-codes">
       ${barcodeSvg}
-      <p class="inv-spaced-order">${escHtml(spacedOrderNumber)}</p>
-      <p class="inv-returns">Returns &amp; exchanges: ready-to-wear and made-to-measure pieces follow different terms. Full details on our policy page at thehim.in.</p>
+      <div>${escHtml(orderNumber)}</div>
+      <div class="m">
+        Returns &amp; exchanges: ready-to-wear and made-to-measure pieces follow different terms. Full details on our policy page at thehim.in.
+      </div>
     </div>
-    <div class="inv-totals">
-      <div class="inv-totals-row"><span>Products total (incl. GST)</span><span>${escHtml(formatInvoiceMoney(totalCents, currency))}</span></div>
-      <div class="inv-totals-row"><span>Discounts</span><span>–${escHtml(formatInvoiceMoney(0, currency))}</span></div>
-      <div class="inv-totals-row"><span>Delivery</span><span><strong>FREE</strong></span></div>
-      <div class="inv-grand-row"><span>TOTAL</span><span style="font-size:15px">${escHtml(formatInvoiceMoney(totalCents, currency))}</span></div>
-      <p class="inv-words">${escHtml(amountInWordsInr(totalCents))}</p>
-      <div class="inv-gst-sub">
-        <div class="inv-totals-row"><span>Excluding GST</span><span>${escHtml(formatInvoiceMoney(subtotalCents, currency))}</span></div>
+
+    <div class="him-inv-tot">
+      <div class="l k"><span>Products total (incl. GST)</span><span>${escHtml(formatInvoiceMoney(totalCents, currency))}</span></div>
+      <div class="l k"><span>Discounts</span><span>–${escHtml(formatInvoiceMoney(0, currency))}</span></div>
+      <div class="l k"><span>Delivery</span><span>FREE</span></div>
+      <div class="grand"><span>TOTAL</span><b>${escHtml(formatInvoiceMoney(totalCents, currency))}</b></div>
+      <div class="him-inv-words">${escHtml(amountInWordsInr(totalCents))}</div>
+      <div class="him-inv-tax">
+        <div class="l"><b>Excluding GST</b><span>${escHtml(formatInvoiceMoney(subtotalCents, currency))}</span></div>
         ${taxRowsHtml}
       </div>
-      <div class="inv-sign">
-        <p><strong>For ${escHtml(business.legalName)}</strong></p>
-        <p style="margin-top:20px;color:#666">Authorised signatory</p>
-      </div>
     </div>
-  </section>
+  </div>
 
-  <footer class="inv-foot">
-    <p>This is a computer-generated tax invoice. Questions? Reply to your order email or write to wegotyou@thehim.in.</p>
-    <p class="inv-foot-tagline">It’s just him.</p>
-    <p>HIM never asks for payment through links on WhatsApp, SMS or email. Pay only on thehim.in, and disregard any unusual payment request.</p>
-    <p class="inv-foot-bar">${escHtml(business.legalName)} · First Floor, F-17, Royal Residency, Sushant Lok Phase 2, Gurugram, Haryana 122003 · GSTIN: ${escHtml(business.gstin)} · thehim.in</p>
-  </footer>
-</article>
+  <div class="him-inv-sign">
+    <div>
+      <b>For ${escHtml(business.legalName)}</b>
+      Authorised signatory
+    </div>
+  </div>
+
+  <div class="him-inv-foot">
+    This is a computer-generated tax invoice. Questions? Reply to your order email or write to wegotyou@thehim.in.
+    <div class="tag">It’s just him.</div>
+    HIM never asks for payment through links on WhatsApp, SMS or email. Pay only on <b>thehim.in</b>, and disregard any unusual payment request.<br />
+    <b>${escHtml(business.legalName)}</b> · First Floor, F-17, Royal Residency, Sushant Lok Phase 2, Gurugram, Haryana 122003 · GSTIN: ${escHtml(business.gstin)} · thehim.in
+  </div>
+</div>
 </body>
 </html>`;
 }

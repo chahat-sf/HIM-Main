@@ -14,6 +14,7 @@ export type OrderEmailItem = {
 };
 
 export type OrderEmailData = {
+	orderId?: number;
 	orderNumber: string;
 	placedAt: Date;
 	currency: string;
