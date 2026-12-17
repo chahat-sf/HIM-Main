@@ -329,6 +329,24 @@ export default function Footer() {
         <hr className="him-footer-rule" />
 
         <div className="him-footer-bottom">
+          <p className="him-footer-credit">
+            Designed and developed by{" "}
+            <a
+              href="https://startupflora.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative top-0.5"
+            >
+              <Image
+                src="/icons/startupflora.png"
+                alt=""
+                width={14}
+                height={11}
+                className="him-footer-credit-icon relative left-0.5"
+              />
+              StartupFlora
+            </a>
+          </p>
           <p className="him-footer-copyright">
             © {getBusinessProfile().legalName}. ALL RIGHTS RESERVED.
           </p>
@@ -588,13 +606,22 @@ export default function Footer() {
         }
 
         .him-footer-bottom {
-          position: relative;
-          display: flex;
-          justify-content: center;
+          display: grid;
+          grid-template-columns: 1fr auto 1fr;
           align-items: center;
-          gap: 16px;
+          column-gap: 16px;
           max-width: 1200px;
           margin: 0 auto;
+          width: 100%;
+        }
+
+        .him-footer-credit {
+          margin: 0;
+          font-size: 9px;
+          letter-spacing: 1px;
+          color: rgba(245, 241, 233, 0.65);
+          text-align: left;
+          justify-self: start;
         }
 
         .him-footer-copyright {
@@ -604,16 +631,38 @@ export default function Footer() {
           text-transform: uppercase;
           color: rgba(245, 241, 233, 0.65);
           text-align: center;
+          justify-self: center;
+        }
+
+        .him-footer-credit :global(a) {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          color: inherit;
+          text-decoration: none;
+          vertical-align: baseline;
+        }
+
+        .him-footer-credit :global(a):hover,
+        .him-footer-credit :global(a):focus-visible {
+          text-decoration: underline;
+        }
+
+        .him-footer-credit :global(.him-footer-credit-icon) {
+          display: block;
+          width: 11px;
+          height: auto;
+          flex-shrink: 0;
         }
 
         .him-footer-locale {
-          position: absolute;
-          right: 0;
           margin: 0;
           font-size: 9px;
           letter-spacing: 1px;
           text-transform: uppercase;
           color: rgba(245, 241, 233, 0.65);
+          text-align: right;
+          justify-self: end;
         }
 
         /* ── Mobile / tablet ── */
@@ -670,13 +719,16 @@ export default function Footer() {
           }
 
           .him-footer-bottom {
-            flex-direction: column;
-            text-align: center;
-            gap: 10px;
+            grid-template-columns: 1fr;
+            row-gap: 8px;
+            justify-items: center;
           }
 
+          .him-footer-copyright,
+          .him-footer-credit,
           .him-footer-locale {
-            position: static;
+            text-align: center;
+            justify-self: center;
           }
         }
 
