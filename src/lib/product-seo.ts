@@ -28,6 +28,15 @@ export const PRODUCT_SEO: Record<string, ProductSeoEntry> = {
 		ogImagePreferred: "/og/og-the-nocturne-black-velvet-jacket.jpg",
 		marketingLine: "Midnight mystery, tailored in velvet.",
 	},
+	"the-marquee": {
+		metaTitle: "The Marquee Black Velvet Jacket | HIM World",
+		metaDescription:
+			"The Marquee by HIM World: a black velvet jacket in premium Korean velvet with contrast ivory piping and wide lapels.",
+		mainImageAlt:
+			"The Marquee black velvet jacket with ivory piping by HIM World",
+		ogImagePreferred: "/og/og-the-marquee.jpg",
+		marketingLine: "Made to be seen.",
+	},
 	"the-last-word-black-evening-tuxedo": {
 		metaTitle: "The Last Word Black Evening Tuxedo | HIM World",
 		metaDescription:
